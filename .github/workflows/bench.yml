@@ -1,0 +1,97 @@
+name: bench
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: OpenCode model id
+        default: opencode/deepseek-v4.1-flash-free
+      configs:
+        description: JSON list of configs
+        default: '["C0","C1","C2","C3"]'
+      repeats:
+        description: JSON list of repeat ids
+        default: '[1,2]'
+      tasks_limit:
+        description: Run only the first N tasks (0 = all)
+        default: '0'
+
+env:
+  OS_OMNI_REF: 7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        cfg: ${{ fromJSON(inputs.configs) }}
+        rep: ${{ fromJSON(inputs.repeats) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk, enable KVM
+        run: |
+          df -h / /mnt || true
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+          nproc; free -g
+          # Put the VM on whichever filesystem has more room.
+          root=$(df --output=avail -B1G / | tail -1); mnt=$(df --output=avail -B1G /mnt 2>/dev/null | tail -1 || echo 0)
+          if [ "${mnt:-0}" -gt "$root" ]; then d=/mnt/vm; else d=$HOME/vm; fi
+          sudo mkdir -p "$d" && sudo chown "$USER" "$d"
+          echo "VM_DIR=$d" >> "$GITHUB_ENV"; df -h / /mnt || true
+
+      - name: Install host deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf zstd sqlite3 >/dev/null
+          git clone -q --filter=blob:none https://github.com/OS-Copilot/OS-Omni.git "$HOME/OS-Omni"
+          git -C "$HOME/OS-Omni" checkout -q "$OS_OMNI_REF"
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          ~/.local/bin/uv venv -q -p 3.12 "$HOME/venv"
+          grep -vE '^(torch|transformers|accelerate|librosa|pygame|playwright|pyacoustid|ag2)' "$HOME/OS-Omni/requirements.txt" > /tmp/req.txt
+          VIRTUAL_ENV=$HOME/venv ~/.local/bin/uv pip install -q -r /tmp/req.txt -r "$HOME/OS-Omni/platforms/linux/guest/requirements.txt" pyyaml
+          npm install -g opencode-ai >/dev/null
+          opencode --version
+          echo "OS_OMNI=$HOME/OS-Omni" >> "$GITHUB_ENV"
+          echo "BENCH_PYTHON=$HOME/venv/bin/python" >> "$GITHUB_ENV"
+
+      - name: Boot VM and save baseline
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          DIAG_DIR: ${{ github.workspace }}/out/diag
+        run: bash scripts/vm_up.sh
+
+      - name: Run tasks
+        env:
+          MODEL: ${{ inputs.model }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+        run: |
+          if [ "${{ inputs.tasks_limit }}" != "0" ]; then head -n "${{ inputs.tasks_limit }}" tasks.txt > /tmp/t && mv /tmp/t tasks.txt; fi
+          bash scripts/run_config.sh "${{ matrix.cfg }}" "${{ matrix.rep }}"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.cfg }}-r${{ matrix.rep }}
+          path: |
+            out/
+            !out/**/home/.cache/**
+          retention-days: 30
+
+  report:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - run: python3 scripts/analyze.py artifacts | tee -a "$GITHUB_STEP_SUMMARY"

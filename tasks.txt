@@ -1,0 +1,6 @@
+tasks/v1/linux/calc_writer_expense_hard.yaml
+tasks/v1/linux/calc_writer_budget_report_hard.yaml
+tasks/v1/linux/impress_set_green_background_easy.yaml
+tasks/v1/web/openbank_ace_mira_dana_paperless_alerts_1787715900920_100250.yaml
+tasks/v1/web/openshop_core_order_stepwise_20260827.yaml
+tasks/v1/web/opensheet_monthly_budget_approved_hard.yaml

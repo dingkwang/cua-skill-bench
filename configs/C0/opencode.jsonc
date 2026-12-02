@@ -1,0 +1,140 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "osomni": {
+        "type": "local",
+        "command": [
+          "{env:BENCH_PYTHON}",
+          "{env:BENCH_ROOT}/bridge/osomni_mcp.py"
+        ],
+        "environment": {
+          "OSOMNI_RUNTIME_URL": "http://127.0.0.1:15001",
+          "OSOMNI_RUNTIME_TOKEN": "linuxbench-runtime-token",
+          "OSOMNI_SHOT_DIR": "{env:BENCH_SHOT_DIR}",
+          "OSOMNI_ENABLE_SHELL": "1",
+          "OSOMNI_ENABLE_BATCH": "0",
+          "OSOMNI_MAX_ACTIONS": "200"
+        },
+        "codemode": false,
+        "timeout": {
+          "startup": 60000,
+          "catalog": 60000,
+          "execution": 180000
+        }
+      }
+    }
+  },
+  "permissions": [
+    {
+      "action": "shell",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "write",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "patch",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "glob",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "grep",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "list",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "task",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "webfetch",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "websearch",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "todowrite",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "todoread",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "question",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "codesearch",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "lsp",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "execute",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "subagent",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "automation",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "run_job",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "*",
+      "effect": "deny"
+    }
+  ]
+}
