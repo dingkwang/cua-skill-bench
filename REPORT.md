@@ -1,4 +1,8 @@
-# OS-Omni `cua-efficiency` Skill — Ablation Report
+# Cut computer-use agent cost by ~58% with one skill
+
+**Four prompt rules plus batched GUI actions cut input tokens by 57.8% and LLM calls by 57.2% on OS-Omni, with no change in pass rate (12/12).** Input tokens dominate the bill for computer-use agents: each call carries screenshots, and this endpoint has no prompt caching. So the token cut translates almost directly into cost.
+
+## OS-Omni `cua-efficiency` Skill — Ablation Report
 
 **Model:** DeepSeek V4.1 Flash (`DeepSeek-V4.1-Flash-1017`), called through an OpenAI-compatible endpoint (no prompt caching).
 **Benchmark:** OS-Omni v1, Linux v3 VM, 6 tasks (3 Linux desktop + 3 Web) × 2 repeats = 12 runs per config.

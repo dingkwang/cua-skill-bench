@@ -1,5 +1,7 @@
 # cua-skill-bench
 
+**Cut computer-use agent cost by ~58%:** a 4-rule skill plus batched GUI actions cut input tokens by 57.8% and LLM calls by 57.2% on OS-Omni tasks, with an unchanged pass rate. See [REPORT.md](REPORT.md).
+
 Ablation benchmark for the `cua-efficiency` skill on OS-Omni (Linux v3 VM) tasks,
 driven by OpenCode. **Results: [REPORT.md](REPORT.md).**
 
