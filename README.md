@@ -1,7 +1,11 @@
 # cua-skill-bench
 
 Ablation benchmark for the `cua-efficiency` skill on OS-Omni (Linux v3 VM) tasks,
-driven by OpenCode with a free model (default `opencode/deepseek-v4.1-flash-free`).
+driven by OpenCode. **Results: [REPORT.md](REPORT.md).**
+
+The reported runs used DeepSeek V4.1 Flash through an OpenAI-compatible endpoint.
+The workflow defaults to `opencode/deepseek-v4.1-flash-free` so anyone can reproduce
+it; set the `model` input to use another provider.
 
 ## Configurations (all Arm C: GUI + VM shell, host built-ins denied)
 
