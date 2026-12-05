@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Generate configs/C0..C3 OpenCode project directories."""
+"""Generate configs/C0..C3 OpenCode project directories from skill/SKILL.md."""
 import json
 import pathlib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-RULES = (ROOT / "skill" / "rules.md").read_text()
-SKILL_TMPL = (ROOT / "skill" / "SKILL.tmpl.md").read_text()
-
+SKILL = (ROOT / "skill" / "SKILL.md").read_text()
+RULES = re.sub(r"\A---\n.*?\n---\n\n?", "", SKILL, count=1, flags=re.S)
 DENY = [
     "shell", "read", "write", "edit", "patch", "glob", "grep", "list", "task",
     "webfetch", "websearch", "todowrite", "todoread", "question",
@@ -61,7 +61,7 @@ def main() -> None:
         if spec["skill"]:
             sk = d / ".opencode" / "skills" / "cua-efficiency"
             sk.mkdir(parents=True, exist_ok=True)
-            (sk / "SKILL.md").write_text(SKILL_TMPL.replace("RULES_BODY\n", RULES))
+            (sk / "SKILL.md").write_text(SKILL)
         print("wrote", d)
 
 

@@ -52,4 +52,4 @@ When C3 ran unsandboxed on a developer machine, OpenCode discovered the user's g
 3. Combine related `osomni_shell` checks into one script with concise stdout.
 4. Stop and `observe` only on navigation, modals/dropdowns, or unknown coordinates.
 
-Full text: [`skill/rules.md`](skill/rules.md).
+Full skill: [`skill/SKILL.md`](skill/SKILL.md).

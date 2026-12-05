@@ -1,3 +1,8 @@
+---
+name: cua-efficiency
+description: Token-efficient desktop and web automation rules. Use before starting any VM desktop, browser, or file task.
+---
+
 # CUA Efficiency Rules
 
 Follow these four rules to finish tasks accurately in as few turns as possible:
